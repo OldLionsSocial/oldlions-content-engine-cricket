@@ -1,0 +1,85 @@
+{
+  "id": "2026-12-02-club-quiz-answer-f468d7f7c3f0",
+  "brand": "club",
+  "metricoolBrand": "Old Lions Cricket Club",
+  "sponsor": null,
+  "kind": "quiz-answer",
+  "matchId": null,
+  "createdAt": "2026-12-01T22:03:15.287Z",
+  "captionSource": "template",
+  "warnings": [
+    "Claude attempt 1 failed: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"request_id\":\"req_011Chbm8YKRu2s3tQoNG8Pxv\"}",
+    "Claude attempt 2 failed: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"request_id\":\"req_011Chbm8YfGJ3zH6cC1h1d8Y\"}"
+  ],
+  "facts": [
+    "Club: Old Lions Cricket Club",
+    "Question: A delivery bounces twice before reaching the batter's popping crease. What's the call?",
+    "Option A: Fair delivery",
+    "Option B: Wide",
+    "Option C: No ball",
+    "Option D: Dead ball",
+    "Correct answer: C",
+    "Explanation: A ball that bounces more than once, or rolls along the ground, before reaching the popping crease is a no ball.",
+    "Reference: Law 21.7"
+  ],
+  "captions": {
+    "facebook": "Umpire's Call answer: C. A ball that bounces more than once, or rolls along the ground, before reaching the popping crease is a no ball. #OldLions #OldLionsCricket #Roar",
+    "instagram": "Umpire's Call answer: C. A ball that bounces more than once, or rolls along the ground, before reaching the popping crease is a no ball. #OldLions #OldLionsCricket #Roar",
+    "tiktok": "Umpire's Call answer: C. A ball that bounces more than once, or rolls along the ground, before reaching the popping crease is a no ball. #OldLions #OldLionsCricket #Roar",
+    "x": "Umpire's Call answer: C. A ball that bounces more than once, or rolls along the ground, before reaching the popping crease is a no ball. #OldLions #OldLionsCricket #Roar",
+    "linkedin": "Umpire's Call answer: C. A ball that bounces more than once, or rolls along the ground, before reaching the popping crease is a no ball. #OldLions #OldLionsCricket #Roar",
+    "gmb": "Umpire's Call answer: C. A ball that bounces more than once, or rolls along the ground, before reaching the popping crease is a no ball."
+  },
+  "files": {
+    "feed": [
+      "feed.png"
+    ],
+    "story": [
+      "story.png"
+    ]
+  },
+  "posts": [
+    {
+      "network": "facebook",
+      "text": "Umpire's Call answer: C. A ball that bounces more than once, or rolls along the ground, before reaching the popping crease is a no ball. #OldLions #OldLionsCricket #Roar",
+      "media": [
+        "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-02-club-quiz-answer-f468d7f7c3f0/feed.png"
+      ],
+      "publicationDate": {
+        "dateTime": "2026-12-02T12:00:00",
+        "timezone": "Africa/Johannesburg"
+      },
+      "facebookData": {
+        "type": "POST"
+      }
+    },
+    {
+      "network": "instagram",
+      "text": "Umpire's Call answer: C. A ball that bounces more than once, or rolls along the ground, before reaching the popping crease is a no ball. #OldLions #OldLionsCricket #Roar",
+      "media": [
+        "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-02-club-quiz-answer-f468d7f7c3f0/feed.png"
+      ],
+      "publicationDate": {
+        "dateTime": "2026-12-02T12:00:00",
+        "timezone": "Africa/Johannesburg"
+      },
+      "instagramData": {
+        "type": "POST"
+      }
+    },
+    {
+      "network": "instagram",
+      "text": "",
+      "media": [
+        "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-02-club-quiz-answer-f468d7f7c3f0/story.png"
+      ],
+      "publicationDate": {
+        "dateTime": "2026-12-02T12:00:00",
+        "timezone": "Africa/Johannesburg"
+      },
+      "instagramData": {
+        "type": "STORY"
+      }
+    }
+  ]
+}
