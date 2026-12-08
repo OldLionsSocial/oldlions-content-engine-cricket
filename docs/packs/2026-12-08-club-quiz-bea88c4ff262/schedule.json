@@ -1,0 +1,83 @@
+{
+  "id": "2026-12-08-club-quiz-bea88c4ff262",
+  "brand": "club",
+  "metricoolBrand": "Old Lions Cricket Club",
+  "sponsor": null,
+  "kind": "quiz",
+  "matchId": null,
+  "createdAt": "2026-12-08T15:00:27.871Z",
+  "captionSource": "template",
+  "warnings": [
+    "Claude attempt 1 failed: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"request_id\":\"req_011ChpTYziYX7cmXjJUCCkFw\"}",
+    "Claude attempt 2 failed: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"request_id\":\"req_011ChpTZ1cs31naZ2M9K8R2q\"}"
+  ],
+  "facts": [
+    "Club: Old Lions Cricket Club",
+    "Question: Can a batter be stumped off a wide?",
+    "Option A: Yes",
+    "Option B: No",
+    "Option C: Only off a leg-side wide",
+    "Option D: Only if they've played a shot",
+    "Task: ask followers to comment A, B, C or D; answer tomorrow. Do not reveal the answer."
+  ],
+  "captions": {
+    "facebook": "Umpire's Call: Can a batter be stumped off a wide? A: Yes / B: No / C: Only off a leg-side wide / D: Only if they've played a shot. Comment your answer! #OldLions #OldLionsCricket #Roar",
+    "instagram": "Umpire's Call: Can a batter be stumped off a wide? A: Yes / B: No / C: Only off a leg-side wide / D: Only if they've played a shot. Comment your answer! #OldLions #OldLionsCricket #Roar",
+    "tiktok": "Umpire's Call: Can a batter be stumped off a wide? A: Yes / B: No / C: Only off a leg-side wide / D: Only if they've played a shot. Comment your answer! #OldLions #OldLionsCricket #Roar",
+    "x": "Umpire's Call: Can a batter be stumped off a wide? A: Yes / B: No / C: Only off a leg-side wide / D: Only if they've played a shot. Comment your answer! #OldLions #OldLionsCricket #Roar",
+    "linkedin": "Umpire's Call: Can a batter be stumped off a wide? A: Yes / B: No / C: Only off a leg-side wide / D: Only if they've played a shot. Comment your answer! #OldLions #OldLionsCricket #Roar",
+    "gmb": "Umpire's Call: Can a batter be stumped off a wide? A: Yes / B: No / C: Only off a leg-side wide / D: Only if they've played a shot. Comment your answer!"
+  },
+  "files": {
+    "feed": [
+      "feed.png"
+    ],
+    "story": [
+      "story.png"
+    ]
+  },
+  "posts": [
+    {
+      "network": "facebook",
+      "text": "Umpire's Call: Can a batter be stumped off a wide? A: Yes / B: No / C: Only off a leg-side wide / D: Only if they've played a shot. Comment your answer! #OldLions #OldLionsCricket #Roar",
+      "media": [
+        "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-08-club-quiz-bea88c4ff262/feed.png"
+      ],
+      "publicationDate": {
+        "dateTime": "2026-12-08T17:20:00",
+        "timezone": "Africa/Johannesburg"
+      },
+      "facebookData": {
+        "type": "POST"
+      }
+    },
+    {
+      "network": "instagram",
+      "text": "Umpire's Call: Can a batter be stumped off a wide? A: Yes / B: No / C: Only off a leg-side wide / D: Only if they've played a shot. Comment your answer! #OldLions #OldLionsCricket #Roar",
+      "media": [
+        "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-08-club-quiz-bea88c4ff262/feed.png"
+      ],
+      "publicationDate": {
+        "dateTime": "2026-12-08T17:20:00",
+        "timezone": "Africa/Johannesburg"
+      },
+      "instagramData": {
+        "type": "POST"
+      }
+    },
+    {
+      "network": "instagram",
+      "text": "",
+      "media": [
+        "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-08-club-quiz-bea88c4ff262/story.png"
+      ],
+      "publicationDate": {
+        "dateTime": "2026-12-08T17:20:00",
+        "timezone": "Africa/Johannesburg"
+      },
+      "instagramData": {
+        "type": "STORY"
+      }
+    }
+  ]
+}
