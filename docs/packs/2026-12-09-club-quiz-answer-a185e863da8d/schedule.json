@@ -1,0 +1,85 @@
+{
+  "id": "2026-12-09-club-quiz-answer-a185e863da8d",
+  "brand": "club",
+  "metricoolBrand": "Old Lions Cricket Club",
+  "sponsor": null,
+  "kind": "quiz-answer",
+  "matchId": null,
+  "createdAt": "2026-12-09T17:29:46.724Z",
+  "captionSource": "template",
+  "warnings": [
+    "Claude attempt 1 failed: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"request_id\":\"req_011ChrYkJupVWDNp4VTkfy7a\"}",
+    "Claude attempt 2 failed: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"request_id\":\"req_011ChrYkKfi7vPnecFS7WdBj\"}"
+  ],
+  "facts": [
+    "Club: Old Lions Cricket Club",
+    "Question: Can a batter be stumped off a wide?",
+    "Option A: Yes",
+    "Option B: No",
+    "Option C: Only off a leg-side wide",
+    "Option D: Only if they've played a shot",
+    "Correct answer: A",
+    "Explanation: Yes. A batter can be stumped off a wide, and the wide is still added to the score.",
+    "Reference: Law 39"
+  ],
+  "captions": {
+    "facebook": "Umpire's Call answer: A. Yes. A batter can be stumped off a wide, and the wide is still added to the score. #OldLions #OldLionsCricket #Roar",
+    "instagram": "Umpire's Call answer: A. Yes. A batter can be stumped off a wide, and the wide is still added to the score. #OldLions #OldLionsCricket #Roar",
+    "tiktok": "Umpire's Call answer: A. Yes. A batter can be stumped off a wide, and the wide is still added to the score. #OldLions #OldLionsCricket #Roar",
+    "x": "Umpire's Call answer: A. Yes. A batter can be stumped off a wide, and the wide is still added to the score. #OldLions #OldLionsCricket #Roar",
+    "linkedin": "Umpire's Call answer: A. Yes. A batter can be stumped off a wide, and the wide is still added to the score. #OldLions #OldLionsCricket #Roar",
+    "gmb": "Umpire's Call answer: A. Yes. A batter can be stumped off a wide, and the wide is still added to the score."
+  },
+  "files": {
+    "feed": [
+      "feed.png"
+    ],
+    "story": [
+      "story.png"
+    ]
+  },
+  "posts": [
+    {
+      "network": "facebook",
+      "text": "Umpire's Call answer: A. Yes. A batter can be stumped off a wide, and the wide is still added to the score. #OldLions #OldLionsCricket #Roar",
+      "media": [
+        "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-09-club-quiz-answer-a185e863da8d/feed.png"
+      ],
+      "publicationDate": {
+        "dateTime": "2026-12-09T19:49:00",
+        "timezone": "Africa/Johannesburg"
+      },
+      "facebookData": {
+        "type": "POST"
+      }
+    },
+    {
+      "network": "instagram",
+      "text": "Umpire's Call answer: A. Yes. A batter can be stumped off a wide, and the wide is still added to the score. #OldLions #OldLionsCricket #Roar",
+      "media": [
+        "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-09-club-quiz-answer-a185e863da8d/feed.png"
+      ],
+      "publicationDate": {
+        "dateTime": "2026-12-09T19:49:00",
+        "timezone": "Africa/Johannesburg"
+      },
+      "instagramData": {
+        "type": "POST"
+      }
+    },
+    {
+      "network": "instagram",
+      "text": "",
+      "media": [
+        "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-09-club-quiz-answer-a185e863da8d/story.png"
+      ],
+      "publicationDate": {
+        "dateTime": "2026-12-09T19:49:00",
+        "timezone": "Africa/Johannesburg"
+      },
+      "instagramData": {
+        "type": "STORY"
+      }
+    }
+  ]
+}
