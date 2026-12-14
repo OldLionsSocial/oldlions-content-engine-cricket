@@ -1,4 +1,5 @@
 {
+  "schema": "oldlions-engine-event/v1",
   "event": "fixtures.weekly",
   "date": "2026-10-31",
   "title": "Saturday 31 October and Sunday 1 November",

@@ -29,6 +29,8 @@
   },
   "claudeModel": "claude-sonnet-5-5",
   "publicBaseUrl": "https://oldlionssocial.github.io/oldlions-content-engine-cricket",
+  "contentFolderId": "",
+  "_contentFolderNote": "Drive Content folder for engine-receipt.json. Leave blank to skip receipts. Never commit a receipt or a review link.",
   "schedule": {
     "_note": "When each post type goes out. Times are local (Africa/Johannesburg).",
     "fixture": {
@@ -179,7 +181,9 @@
     "logosId": "1VDVW1dFMWIOhrKcHthiz89UdgjEIVm7p",
     "sponsorsId": "1HDH74X9HiRiLzWj7kzHPM0n9xfaiOZiX",
     "groundId": "1s2lSbCnOTrbITNLTXbx0bgz0_MwhWT9V",
-    "playerIdPattern": "P\\d+",
+    "playerIdPattern": "P\\d+|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+    "rosterCsvFileId": "",
+    "_rosterCsvNote": "Ops roster CSV in Drive (player-roster-content-engine.csv). Downloaded, not exported. When set, preferred over rosterSheetId.",
     "cutoutModel": "birefnet-portrait",
     "oppositionId": "18i12rnAdQLYP_6GAD4c7jWyEIiL9vzmB",
     "rosterSheetId": "1fpANENwyF2KGEpcw1FBVy-EmdGxuw_bPI9PepKfnEHM",

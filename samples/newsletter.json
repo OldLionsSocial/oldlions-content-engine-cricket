@@ -1,4 +1,5 @@
 {
+  "schema": "oldlions-engine-event/v1",
   "event": "newsletter.weekly",
   "date": "2026-11-02",
   "title": "Week of 2 November",

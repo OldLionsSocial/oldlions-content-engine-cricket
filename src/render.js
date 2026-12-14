@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import satori from 'satori';
 import { html } from 'satori-html';
 import { Resvg } from '@resvg/resvg-js';
+import { photoAllowed } from './consent.js';
 
 const require = createRequire(import.meta.url);
 const fontFile = (pkg, file) =>
@@ -71,8 +72,8 @@ export function silhouette(fill = '#9FB0C7', bg = '#1C304D') {
 }
 
 // Resolve a player's photo, honouring the consent flag. Never fetches a photo without consent.
-export async function playerPhoto(player, colours) {
-  if (player?.photoConsent && player?.photoUrl) {
+export async function playerPhoto(player, colours, roster) {
+  if (photoAllowed(player, roster) && player?.photoUrl) {
     const uri = await toDataUri(player.photoUrl);
     if (uri) return uri;
   }

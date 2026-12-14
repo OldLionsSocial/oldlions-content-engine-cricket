@@ -1,5 +1,5 @@
 // Milestone (fifty, hundred, five-for): the word repeated behind the player, fading down the page.
-import { esc, DISPLAY, BODY, canvas, layer, content, shade, anchored, topBar, rgba, pad, fitSize } from './shared.js';
+import { esc, DISPLAY, BODY, canvas, layer, content, shade, anchored, topBar, rgba, pad, fitSize, safeName } from './shared.js';
 
 const NUM = ['', '', '', '', '', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 export function milestonesFor(ev) {
@@ -15,11 +15,15 @@ export function milestonesFor(ev) {
 
 export function milestoneCard(ev, club, size, a, m, name) {
   const c = club.colours, W = size.width, H = size.height, tall = H > 1500, p = pad(size);
+  const shown = safeName({ id: m.playerId, name: name || m.name, junior: m.junior, preferredName: m.preferredName }, club.roster);
   const word = m.word.toUpperCase();
   const px = fitSize(word, tall ? 300 : 260, W - 2 * p.side, 0.47);
   const rows = [1, 0.3, 0.16, 0.08].map((o, i) => `<div style="display:flex;opacity:${o};color:${c._name === 'yellow' || !i ? c.gold : c.chalk};">${esc(word)}</div>`).join('');
-  const big = m.bat ? `${m.bat.runs}${m.bat.notOut ? '*' : ''}` : `${m.bowl.wickets}-${m.bowl.runs}`;
-  const small = m.bat ? `(${m.bat.balls})` : `(${m.bowl.overs})`;
+  const big = m.games != null ? String(m.games) : m.bat ? `${m.bat.runs}${m.bat.notOut ? '*' : ''}` : `${m.bowl.wickets}-${m.bowl.runs}`;
+  const small = m.games != null ? 'games' : m.bat ? `(${m.bat.balls})` : `(${m.bowl.overs})`;
+  const detail = m.games != null
+    ? [ev.team?.name, m.note].filter(Boolean).join(' · ')
+    : `v ${ev.opponent?.name || ''}, ${ev.competition || ''}`;
   const infoH = tall ? 360 : 330;
 
   const bg = '';
@@ -30,11 +34,11 @@ export function milestoneCard(ev, club, size, a, m, name) {
   return canvas(size, c, `${bg}${words}${figure}${fade}${content(size, `
     ${topBar(club, ev, size)}
     <div style="display:flex;flex-direction:column;align-items:center;">
-      <div style="display:flex;${BODY};font-size:${tall ? 46 : 42}px;font-weight:700;letter-spacing:10px;text-transform:uppercase;">${esc(name)}</div>
+        <div style="display:flex;${BODY};font-size:${tall ? 46 : 42}px;font-weight:700;letter-spacing:10px;text-transform:uppercase;">${esc(shown)}</div>
       <div style="display:flex;align-items:baseline;gap:14px;">
         <div style="display:flex;${DISPLAY};font-size:${tall ? 190 : 170}px;line-height:1;color:${c.gold};">${esc(big)}</div>
         <div style="display:flex;${BODY};font-size:${tall ? 64 : 56}px;font-weight:700;">${esc(small)}</div>
       </div>
-      <div style="display:flex;${BODY};font-size:30px;font-weight:600;color:${c.muted};">v ${esc(ev.opponent?.name || '')}, ${esc(ev.competition || '')}</div>
+      <div style="display:flex;${BODY};font-size:30px;font-weight:600;color:${c.muted};">${esc(detail)}</div>
     </div>`)}`);
 }

@@ -1,4 +1,4 @@
-import { esc, DISPLAY, BODY, header, footer, frame, matchDate, displayName } from './shared.js';
+import { esc, DISPLAY, BODY, header, footer, frame, matchDate, safeName } from './shared.js';
 
 // photos: map of playerId -> data URI (already consent-checked)
 export function teamListCard(ev, club, size, photos) {
@@ -14,7 +14,7 @@ export function teamListCard(ev, club, size, photos) {
       <div style="display:flex;justify-content:flex-end;width:62px;${DISPLAY};font-size:${tall ? 54 : 42}px;color:${c.gold};">${p.battingOrder ?? i + 1}</div>
       <img src="${photos[p.id]}" width="${rowH - 12}" height="${rowH - 12}" style="border-radius:${rowH}px;" />
       <div style="display:flex;align-items:baseline;gap:14px;">
-        <div style="display:flex;${BODY};font-size:${tall ? 50 : 44}px;font-weight:700;">${esc(displayName(p))}</div>
+        <div style="display:flex;${BODY};font-size:${tall ? 50 : 44}px;font-weight:700;">${esc(safeName(p, club.roster))}</div>
         <div style="display:flex;${BODY};font-size:${tall ? 38 : 32}px;font-weight:500;color:${c.muted};">${esc(marks)}</div>
       </div>
     </div>`;

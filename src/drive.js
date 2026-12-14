@@ -23,7 +23,10 @@ async function token() {
 
 async function call(url, init = {}) {
   const res = await fetch(url, { ...init, headers: { Authorization: `Bearer ${await token()}`, ...(init.headers || {}) } });
-  if (!res.ok) throw new Error(`Drive ${init.method || 'GET'} failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) {
+    await res.body?.cancel?.();
+    throw new Error(`Drive ${init.method || 'GET'} failed (${res.status})`);
+  }
   return res;
 }
 

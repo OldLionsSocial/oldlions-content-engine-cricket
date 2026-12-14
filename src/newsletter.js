@@ -5,7 +5,12 @@ import path from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
 import { allowedNumbers } from './facts.js';
 import { checkCaption } from './captions.js';
-import { matchDate } from './templates/shared.js';
+import { matchDate, safeName, safeText } from './templates/shared.js';
+
+function milestoneView(m, roster) {
+  const person = { id: m.playerId, name: m.name, junior: m.junior, preferredName: m.preferredName };
+  return { shown: safeName(person, roster), text: safeText(m.text, person, roster), team: m.team || '' };
+}
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const e = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -13,7 +18,10 @@ const e = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').rep
 export function newsletterFacts(ev, club) {
   const f = [`Club: ${club.name}`, `Edition: ${ev.title || ev.date}`];
   for (const r of ev.results || []) f.push(`Result: ${r.team} ${r.outcome}${r.margin ? ` by ${r.margin}` : ''} v ${r.opponent}. ${club.shortName} ${r.ourScore || ''}, ${r.opponent} ${r.theirScore || ''}`);
-  for (const m of ev.milestones || []) f.push(`Milestone: ${m.name} (${m.team || ''}): ${m.text}`);
+  for (const m of ev.milestones || []) {
+    const view = milestoneView(m, club.roster);
+    f.push(`Milestone: ${view.shown} (${view.team}): ${view.text}`);
+  }
   for (const x of ev.fixtures || []) f.push(`Coming up: ${x.team} v ${x.opponent}, ${matchDate(x.date, club.timezone)}, ${x.startTime || ''}, ${x.venue || ''}`);
   for (const n of ev.news || []) f.push(`News: ${n.title}`);
   for (const x of ev.events || []) f.push(`Event: ${x.title}, ${x.date ? matchDate(x.date, club.timezone) : ''}`);
@@ -74,7 +82,7 @@ export async function buildNewsletter(ev, club, outDir, base) {
     </tr></table></td></tr>
   ${para(e(text), 'padding-top:24px;font-size:16px;line-height:24px;')}
   ${(ev.results || []).length ? h2('Weekend results') + resultsTable(ev.results) : ''}
-  ${(ev.milestones || []).length ? h2('Milestones') + (ev.milestones).map((m) => para(`<strong>${e(m.name)}</strong>${m.team ? ` (${e(m.team)})` : ''}: ${e(m.text)}`)).join('') : ''}
+  ${(ev.milestones || []).length ? h2('Milestones') + (ev.milestones).map((m) => { const view = milestoneView(m, club.roster); return para(`<strong>${e(view.shown)}</strong>${view.team ? ` (${e(view.team)})` : ''}: ${e(view.text)}`); }).join('') : ''}
   ${(ev.fixtures || []).length ? h2('Coming up') + (ev.fixtures).map((x) => para(`<strong>${e(x.team)} v ${e(x.opponent)}</strong><br><span style="color:#666;">${e(matchDate(x.date, club.timezone))}, ${e(x.startTime || '')}, ${e(x.venue || '')}</span>`)).join('') : ''}
   ${(ev.news || []).length ? h2('Club news') + (ev.news).map((n) => para(`<strong>${e(n.title)}</strong><br>${e(n.text || '')}`)).join('') : ''}
   ${(ev.events || []).length ? h2('Diary') + (ev.events).map((x) => para(`<strong>${e(x.title)}</strong>${x.date ? `, ${e(matchDate(x.date, club.timezone))}` : ''}<br>${e(x.details || '')}`)).join('') : ''}

@@ -1,0 +1,17 @@
+{
+  "schema": "oldlions-engine-event/v1",
+  "event": "milestone.games",
+  "date": "2026-12-06",
+  "band": "junior",
+  "team": {
+    "id": "44444444-4444-4444-8444-444444444444",
+    "name": "U11",
+    "band": "junior"
+  },
+  "playerId": "55555555-5555-4555-8555-555555555555",
+  "name": "Sam Kruger",
+  "junior": true,
+  "photoConsent": false,
+  "games": 10,
+  "note": "cap"
+}

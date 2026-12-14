@@ -1,0 +1,41 @@
+{
+  "schema": "oldlions-engine-event/v1",
+  "event": "team.selected",
+  "band": "junior",
+  "matchId": "66666666-6666-4666-8666-666666666666",
+  "competition": "Junior Festival",
+  "team": {
+    "id": "44444444-4444-4444-8444-444444444444",
+    "name": "U11",
+    "band": "junior"
+  },
+  "opponent": {
+    "name": "Riverside Juniors"
+  },
+  "homeAway": "home",
+  "date": "2026-12-06",
+  "startTime": "08:30",
+  "venue": {
+    "name": "Practice Nets"
+  },
+  "players": [
+    {
+      "id": "55555555-5555-4555-8555-555555555555",
+      "name": "Sam Kruger",
+      "battingOrder": 1,
+      "captain": true,
+      "wicketKeeper": false,
+      "junior": true,
+      "photoConsent": false
+    },
+    {
+      "id": "77777777-7777-4777-8777-777777777777",
+      "name": "Jordan Hale",
+      "battingOrder": 2,
+      "captain": false,
+      "wicketKeeper": true,
+      "junior": true,
+      "photoConsent": false
+    }
+  ]
+}

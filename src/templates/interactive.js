@@ -1,5 +1,5 @@
 // Interactive posts: designed to get comments, votes and shares.
-import { esc, DISPLAY, BODY, canvas, content, anchored, logoMark, crest, badge, matchDate, rgba, pad, fitSize } from './shared.js';
+import { esc, DISPLAY, BODY, canvas, content, anchored, logoMark, crest, badge, matchDate, rgba, pad, fitSize, safeName, safeText } from './shared.js';
 
 function clubBar(club, size, right = '') {
   const c = club.colours, tall = size.height > 1500;
@@ -41,8 +41,8 @@ export function potwCard(ev, club, size, a) {
       ${img ? anchored(img, { left: 0, bottom: 0, width: cellW, height: cellH - 10 }) : ''}
       <div style="display:flex;position:absolute;top:12px;left:16px;${DISPLAY};font-size:${tall ? 84 : 72}px;color:${c.gold};">${i + 1}</div>
       <div style="display:flex;position:absolute;left:0;bottom:0;width:${cellW}px;box-sizing:border-box;flex-direction:column;padding:10px 16px;background:${rgba('#000000', 0.55)};">
-        <div style="display:flex;${BODY};font-size:${tall ? 36 : 32}px;font-weight:700;color:#FFFFFF;">${esc(cd.name)}</div>
-        <div style="display:flex;${BODY};font-size:${tall ? 28 : 25}px;font-weight:600;color:${c.gold};">${esc(cd.line || '')}${cd.team ? `, ${esc(cd.team)}` : ''}</div>
+        <div style="display:flex;${BODY};font-size:${tall ? 36 : 32}px;font-weight:700;color:#FFFFFF;">${esc(safeName({ id: cd.playerId, name: cd.name, junior: cd.junior, preferredName: cd.preferredName }, club.roster))}</div>
+        <div style="display:flex;${BODY};font-size:${tall ? 28 : 25}px;font-weight:600;color:${c.gold};">${esc(safeText(cd.line, { id: cd.playerId, name: cd.name, junior: cd.junior, preferredName: cd.preferredName }, club.roster))}${cd.team ? `, ${esc(cd.team)}` : ''}</div>
       </div></div>`;
   };
   return canvas(size, c, content(size, `
@@ -55,6 +55,8 @@ export function potwCard(ev, club, size, a) {
 // Guess the Lion: silhouette today, reveal tomorrow.
 export function guessCard(ev, club, size, a, reveal = false) {
   const c = club.colours, tall = size.height > 1500, W = size.width, H = size.height, p = pad(size);
+  const person = { id: ev.playerId, name: ev.name, junior: ev.junior, preferredName: ev.preferredName };
+  const shown = safeName(person, club.roster);
   const img = reveal ? a.cutout : a.silhouette;
   const figure = anchored(img, { left: Math.round(W * 0.12), bottom: p.bottom + (tall ? 260 : 200), width: Math.round(W * 0.76), height: Math.round(H * (tall ? 0.5 : 0.52)) });
   return canvas(size, c, `${figure}${content(size, `
@@ -63,8 +65,8 @@ export function guessCard(ev, club, size, a, reveal = false) {
     <div style="display:flex;flex-grow:1;"></div>
     <div style="display:flex;flex-direction:column;gap:12px;">
       ${reveal
-        ? `<div style="display:flex;${DISPLAY};font-size:${fitSize(ev.name || '', tall ? 110 : 96, W - 2 * p.side, 0.46)}px;text-transform:uppercase;">${esc(ev.name || '')}</div>`
-        : `${pill(c, 'Clue', tall)}<div style="display:flex;${BODY};font-size:${tall ? 44 : 40}px;font-weight:700;">${esc(ev.clue || 'Comment your guess. Answer tomorrow.')}</div>`}
+        ? `<div style="display:flex;${DISPLAY};font-size:${fitSize(shown || '', tall ? 110 : 96, W - 2 * p.side, 0.46)}px;text-transform:uppercase;">${esc(shown || '')}</div>`
+        : `${pill(c, 'Clue', tall)}<div style="display:flex;${BODY};font-size:${tall ? 44 : 40}px;font-weight:700;">${esc(safeText(ev.clue, person, club.roster) || 'Comment your guess. Answer tomorrow.')}</div>`}
     </div>`, 'flex-direction:column;')}`);
 }
 
@@ -77,7 +79,7 @@ export function leaderboardCard(ev, club, size, a) {
     <div style="display:flex;align-items:center;height:${rowH}px;background:${i === 0 ? c.gold : c.panel};color:${i === 0 ? c.ground : c.chalk};${i === 0 ? '' : ''}">
       <div style="display:flex;justify-content:center;width:${rowH}px;${DISPLAY};font-size:${tall ? 54 : 46}px;">${i + 1}</div>
       <div style="display:flex;flex-direction:column;flex-grow:1;">
-        <div style="display:flex;${BODY};font-size:${tall ? 40 : 36}px;font-weight:700;">${esc(r.name)}</div>
+        <div style="display:flex;${BODY};font-size:${tall ? 40 : 36}px;font-weight:700;">${esc(safeName({ id: r.playerId, name: r.name, junior: r.junior, preferredName: r.preferredName }, club.roster))}</div>
         ${r.team ? `<div style="display:flex;${BODY};font-size:${tall ? 26 : 24}px;font-weight:500;opacity:0.85;">${esc(r.team)}</div>` : ''}
       </div>
       <div style="display:flex;padding-right:24px;${DISPLAY};font-size:${tall ? 60 : 50}px;">${esc(String(r.value))}</div>

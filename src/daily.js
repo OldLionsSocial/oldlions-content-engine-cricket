@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildEvent } from './build-pack.js';
+import { EVENT_SCHEMA } from './validate.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const club = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/club.json'), 'utf8'));
@@ -19,7 +20,10 @@ const day = process.argv[2] || ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 const plan = club.dailyPlan || { tue: ['quiz'], wed: ['quiz.answer'] };
 
 const q = bank[week % bank.length];
-const events = { quiz: { event: 'quiz', date: iso(now), ...q }, 'quiz.answer': { event: 'quiz.answer', date: iso(now), ...q } };
+const events = {
+  quiz: { event: 'quiz', date: iso(now), ...q, schema: EVENT_SCHEMA },
+  'quiz.answer': { event: 'quiz.answer', date: iso(now), ...q, schema: EVENT_SCHEMA },
+};
 
 const todo = plan[day] || [];
 if (!todo.length) console.log(`Nothing scheduled for ${day}.`);

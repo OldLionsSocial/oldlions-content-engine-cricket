@@ -6,6 +6,7 @@ import path from 'node:path';
 import { driveConfigured, readJson, download } from './drive.js';
 import sharp from 'sharp';
 import { silhouette } from './render.js';
+import { photoAllowed } from './consent.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 export const INDEX_NAME = 'photo-index.json';
@@ -29,7 +30,7 @@ export async function loadIndex(club) {
 function consentOk(photo, ctx) {
   if (['ground', 'logo', 'opposition', 'sponsor'].includes(photo.type)) return true;
   if (!photo.playerIds?.length) return false;
-  return photo.playerIds.every((id) => ctx.players?.[id]?.photoConsent === true);
+  return photo.playerIds.every((id) => photoAllowed(ctx.players?.[id], ctx.roster));
 }
 
 // ---- selection ------------------------------------------------------------
@@ -100,6 +101,7 @@ export const placeholder = (colours) => ({ src: silhouette(colours.muted, colour
 
 // Convenience: everything a template might need for one player.
 export async function playerImages(index, player, ctx, { discipline = null, colours, heroRules = null }) {
+  if (!photoAllowed(player, ctx?.roster)) return { cutout: null, headshot: placeholder(colours), action: null };
   const id = player?.id;
   const hero = pick(index, heroRules || RULES.heroCutout(discipline), { playerId: id, ctx });
   const head = pick(index, RULES.headshot, { playerId: id, ctx });

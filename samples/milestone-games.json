@@ -1,0 +1,15 @@
+{
+  "schema": "oldlions-engine-event/v1",
+  "event": "milestone.games",
+  "date": "2026-12-06",
+  "team": {
+    "id": "11111111-1111-4111-8111-111111111111",
+    "name": "1st XI"
+  },
+  "playerId": "22222222-2222-4222-8222-222222222222",
+  "name": "Riley Quinn",
+  "games": 75,
+  "note": "blazer",
+  "junior": false,
+  "photoConsent": false
+}

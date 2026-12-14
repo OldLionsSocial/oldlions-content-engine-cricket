@@ -15,6 +15,7 @@ Daily job ──Tue/Wed──▶ Umpire's Call quiz and answer
 | `fixture.created` / `fixture.updated` | Fixture card (+ creates the match photo folder in Drive) | Navy |
 | `team.selected` | Playing XI (captain cut-out) and Game day poster | Red |
 | `scorecard.imported` | Result (match photo + score band, or scoreboard), Player of the match, a Milestone post for every 50, 100 and 5-for | Red (losses navy); milestones yellow |
+| `milestone.games` | Yellow milestone card for a games count from the event ("75 games"), with the note in the caption | Yellow |
 | `fixtures.weekly` / `results.weekly` | Club-wide weekend fixtures / results (carousel past 7 teams) | Navy / red |
 | `predict.open` | Predict the score | Navy |
 | `potw.vote` | Player of the week vote (up to 4) | Red |
@@ -50,9 +51,17 @@ Photos live in **Cricket Club / Photo Library** on the shared drive. Every 30 mi
 5. reads match photos, ground photos, logos, opposition crests and sponsor logos,
 6. strips location data from everything, and writes `photo-index.json` to *Processed (engine only)*.
 
-The run log lists anything it couldn't use (no roster ID yet, unnamed files, skipped shots).
+The run log lists anything it couldn't use (no roster ID yet, a photo-file name that matches two players, unnamed files, skipped shots).
 
-Consent is checked on every build: a photo is used only if every tagged player has `photoConsent: true` in the event. Juniors appear as first name + initial.
+Player and fixture ids from the ops app are UUIDs. Existing ids such as `P103` still match. Studio files stay `PLAYERID_pose.jpg`; a hyphenated UUID is one id, not several.
+
+The roster is the ops CSV (`photoLibrary.rosterCsvFileId`) when that id is set, downloaded as a plain file and preferred over the roster sheet. Rows are keyed by Ops player ID. Display name is used when it is set. A name shared by two ids is not guessed.
+
+Consent is checked on every build: a photo is used only if `photoConsent` is true on the event and, when the roster knows the player, on the roster. A junior with `photoConsent: true` also needs `consentRef`, or the build fails before a pack is written. Juniors (the event flag or the roster Junior column) appear as first name + surname initial everywhere a name is drawn or sent to Claude, via `safeName`.
+
+## Receipts
+
+After each pack, the build writes `engine-receipt.json` to the Drive Content folder (`contentFolderId`), in a folder named after the match id or the date. It records the pack id, kind, review link, warnings and build time. The receipt is not committed, and the review link is not printed in the log. With no Drive credentials, or no folder id, the build logs a warning and still finishes.
 
 ## Privacy
 
@@ -81,10 +90,13 @@ GitHub emails you when a workflow fails. Check it's on: your GitHub profile → 
 
 ```
 npm install
+npm test                                                # safe names, ids, roster, schema, games milestones, receipts
 npm run demo                                            # sample packs with placeholder photos
 node src/build-pack.js samples/quiz.json                # any single event
 node src/daily.js tue                                   # pretend it's Tuesday
 ```
+
+Every event needs `"schema": "oldlions-engine-event/v1"`. See CONTRACT.md. Sample events, including `milestone.games` and a junior XI, are in `samples/`. The names in those files are placeholders.
 
 ## Not built yet (needs decisions or other systems)
 

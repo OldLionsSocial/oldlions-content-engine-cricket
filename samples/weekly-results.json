@@ -1,4 +1,5 @@
 {
+  "schema": "oldlions-engine-event/v1",
   "event": "results.weekly",
   "date": "2026-11-01",
   "title": "Weekend of 31 October",

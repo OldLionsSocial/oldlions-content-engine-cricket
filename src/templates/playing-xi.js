@@ -1,5 +1,5 @@
 // Playing XI: team list on the left, captain cut-out on the right.
-import { esc, DISPLAY, BODY, canvas, layer, content, shade, anchored, topBar, matchDate, displayName, rgba, pad, crest } from './shared.js';
+import { esc, DISPLAY, BODY, canvas, layer, content, shade, anchored, topBar, matchDate, safeName, rgba, pad, crest } from './shared.js';
 
 export function playingXiCard(ev, club, size, a) {
   const c = club.colours, W = size.width, H = size.height, tall = H > 1500, p = pad(size);
@@ -12,7 +12,7 @@ export function playingXiCard(ev, club, size, a) {
   const row = (pl) => {
     const marks = [pl.captain && '(c)', pl.wicketKeeper && '(wk)'].filter(Boolean).join(' ');
     return `<div style="display:flex;align-items:baseline;gap:12px;${BODY};font-size:${tall ? 46 : 40}px;font-weight:700;line-height:${tall ? 1.38 : 1.22};text-transform:uppercase;">
-      <div style="display:flex;">${esc(displayName(pl))}</div>
+      <div style="display:flex;">${esc(safeName(pl, club.roster))}</div>
       <div style="display:flex;font-size:${tall ? 32 : 28}px;color:${c.gold};">${esc(marks)}</div></div>`;
   };
 

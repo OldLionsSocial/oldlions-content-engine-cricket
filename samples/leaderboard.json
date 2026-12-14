@@ -1,4 +1,5 @@
 {
+  "schema": "oldlions-engine-event/v1",
   "event": "leaderboard",
   "date": "2026-11-03",
   "season": "2026-27",

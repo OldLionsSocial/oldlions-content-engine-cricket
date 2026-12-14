@@ -1,5 +1,6 @@
 node_modules/
 event.json
+engine-receipt.json
 .env
 samples/photos-real/
 __pycache__/

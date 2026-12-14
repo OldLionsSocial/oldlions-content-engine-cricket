@@ -1,4 +1,5 @@
 {
+  "schema": "oldlions-engine-event/v1",
   "event": "predict.open",
   "matchId": "M-2026-0412",
   "competition": "Premier League",

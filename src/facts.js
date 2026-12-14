@@ -1,5 +1,5 @@
 // Everything numeric comes from here, never from the language model.
-import { matchDate, displayName } from './templates/shared.js';
+import { matchDate, safeName, safeText } from './templates/shared.js';
 
 const byId = (ev) => Object.fromEntries((ev.players || []).map((p) => [p.id, p]));
 
@@ -9,8 +9,19 @@ export function battingLine(b) {
 }
 export const bowlingLine = (w) => `${w.wickets} for ${w.runs} off ${w.overs} overs`;
 
+function asPlayer(listed, row) {
+  return {
+    id: listed?.id || row?.playerId || row?.id,
+    name: listed?.name || row?.name || '',
+    preferredName: listed?.preferredName || row?.preferredName,
+    junior: listed?.junior === true || row?.junior === true,
+    photoConsent: listed?.photoConsent === true || row?.photoConsent === true,
+    consentRef: listed?.consentRef || row?.consentRef || '',
+  };
+}
+
 // Player of the match: the ops system can set topPerformerId; otherwise we score it.
-export function topPerformer(ev) {
+export function topPerformer(ev, roster) {
   const people = {};
   const add = (id, name) => (people[id] ??= { id, name, pts: 0, bat: null, bowl: null });
   for (const b of ev.batting || []) {
@@ -27,7 +38,7 @@ export function topPerformer(ev) {
   const list = Object.values(people);
   if (!list.length) return null;
   const chosen = (ev.topPerformerId && people[ev.topPerformerId]) || list.sort((a, b) => b.pts - a.pts)[0];
-  const player = byId(ev)[chosen.id] || { id: chosen.id, name: chosen.name };
+  const player = asPlayer(byId(ev)[chosen.id], { playerId: chosen.id, name: chosen.name, junior: chosen.bat?.junior || chosen.bowl?.junior });
   const lines = [], graphicLines = [];
   if (chosen.bat && (chosen.bat.runs >= 20 || !chosen.bowl)) {
     lines.push(battingLine(chosen.bat));
@@ -37,7 +48,7 @@ export function topPerformer(ev) {
     lines.push(bowlingLine(chosen.bowl));
     graphicLines.push(`${chosen.bowl.wickets} for ${chosen.bowl.runs}`);
   }
-  return { player, name: displayName(player) || chosen.name, lines, graphicLines, bat: chosen.bat, bowl: chosen.bowl, discipline: chosen.bowl && (!chosen.bat || chosen.bat.runs < 20) ? 'bowl' : 'bat' };
+  return { player, name: safeName(player, roster), lines, graphicLines, bat: chosen.bat, bowl: chosen.bowl, discipline: chosen.bowl && (!chosen.bat || chosen.bat.runs < 20) ? 'bowl' : 'bat' };
 }
 
 const scoreText = (inn) =>
@@ -55,23 +66,24 @@ export function factSheet(ev, club, kind) {
     `Format: ${ev.format || ''}`,
   ];
   const people = byId(ev);
-  if (kind === 'team-list') {
+  const roster = club.roster;
+  if (kind === 'team-list' || kind === 'playing-xi') {
     const xi = [...(ev.players || [])].sort((a, b) => (a.battingOrder ?? 99) - (b.battingOrder ?? 99));
-    f.push(`Selected team: ${xi.map((p) => displayName(p) + (p.captain ? ' (captain)' : '') + (p.wicketKeeper ? ' (wicketkeeper)' : '')).join(', ')}`);
+    f.push(`Selected team: ${xi.map((p) => safeName(p, roster) + (p.captain ? ' (captain)' : '') + (p.wicketKeeper ? ' (wicketkeeper)' : '')).join(', ')}`);
   }
   if (kind === 'result') {
     const r = ev.result || {};
     f.push(`Result: ${club.shortName} ${r.outcome}${r.margin ? ` by ${r.margin}` : ''}`);
     if (r.tossNote) f.push(`Toss: ${r.tossNote}`);
     for (const inn of ev.innings || []) f.push(`Innings: ${inn.team} ${scoreText(inn)}`);
-    for (const b of ev.batting || []) f.push(`Batting: ${displayName(people[b.playerId]) || b.name} ${battingLine(b)}`);
-    for (const w of ev.bowling || []) f.push(`Bowling: ${displayName(people[w.playerId]) || w.name} ${bowlingLine(w)}`);
-    const top = topPerformer(ev);
+    for (const b of ev.batting || []) f.push(`Batting: ${safeName(asPlayer(people[b.playerId], b), roster)} ${battingLine(b)}`);
+    for (const w of ev.bowling || []) f.push(`Bowling: ${safeName(asPlayer(people[w.playerId], w), roster)} ${bowlingLine(w)}`);
+    const top = topPerformer(ev, roster);
     if (top) f.push(`Player of the match: ${top.name} (${top.lines.join('; ')})`);
   }
   if (kind === 'gameday' || kind === 'playing-xi') {
     const cap = (ev.players || []).find((p) => p.captain);
-    if (cap) f.push(`Captain: ${displayName(cap)}`);
+    if (cap) f.push(`Captain: ${safeName(cap, roster)}`);
   }
   if (club.sponsor?.name) f.push(`Sponsor to thank: ${club.sponsor.name}`);
   return f;
@@ -79,14 +91,19 @@ export function factSheet(ev, club, kind) {
 
 export function milestoneFacts(ev, club, m, name) {
   const base = factSheet(ev, club, 'fixture').filter((x) => !x.startsWith('Start time'));
-  const what = m.bat ? `${name} scored a ${m.word.toLowerCase()}: ${battingLine(m.bat)}` : `${name} took a ${m.word.toLowerCase()}: ${bowlingLine(m.bowl)}`;
+  const shown = safeName({ id: m.playerId, name, junior: m.junior, preferredName: m.preferredName }, club.roster);
+  let what;
+  if (m.games != null) what = `${shown} reached ${m.games} games${m.note ? ` (${m.note})` : ''}`;
+  else if (m.bat) what = `${shown} scored a ${m.word.toLowerCase()}: ${battingLine(m.bat)}`;
+  else what = `${shown} took a ${m.word.toLowerCase()}: ${bowlingLine(m.bowl)}`;
   return [...base, `Milestone: ${what}`, ...(club.sponsor?.name ? [`Sponsor to thank: ${club.sponsor.name}`] : [])];
 }
 
 export function weeklyFacts(ev, club, kind) {
   const f = [`Club: ${club.name}`, `Period: ${ev.title || 'this weekend'}`];
-  if (kind === 'weekend-fixtures') for (const x of ev.fixtures || []) f.push(`Fixture: ${x.team} v ${x.opponent}, ${matchDate(x.date, club.timezone)}, ${x.startTime || 'TBC'}, ${x.venue || 'TBC'} (${x.homeAway === 'away' ? 'away' : 'home'})`);
-  else for (const x of ev.results || []) f.push(`Result: ${x.team} ${x.outcome}${x.margin ? ` by ${x.margin}` : ''} v ${x.opponent}. ${club.shortName} ${x.ourScore || ''}, ${x.opponent} ${x.theirScore || ''}`);
+  const named = (rows) => (rows || []).flatMap((x) => (x.players || []).map((p) => safeName(p, club.roster))).filter(Boolean).join(', ');
+  if (kind === 'weekend-fixtures') for (const x of ev.fixtures || []) f.push(`Fixture: ${x.team} v ${x.opponent}, ${matchDate(x.date, club.timezone)}, ${x.startTime || 'TBC'}, ${x.venue || 'TBC'} (${x.homeAway === 'away' ? 'away' : 'home'})${named([x]) ? `. Players: ${named([x])}` : ''}`);
+  else for (const x of ev.results || []) f.push(`Result: ${x.team} ${x.outcome}${x.margin ? ` by ${x.margin}` : ''} v ${x.opponent}. ${club.shortName} ${x.ourScore || ''}, ${x.opponent} ${x.theirScore || ''}${named([x]) ? `. Players: ${named([x])}` : ''}`);
   if (club.sponsor?.name) f.push(`Sponsor to thank: ${club.sponsor.name}`);
   return f;
 }
@@ -130,14 +147,27 @@ export function interactiveFacts(kind, ev, club) {
   }
   if (kind === 'potw') {
     f.push(`Period: ${ev.title || 'this week'}`);
-    (ev.candidates || []).slice(0, 4).forEach((cd, i) => f.push(`Candidate ${i + 1}: ${cd.name}${cd.team ? ` (${cd.team})` : ''}, ${cd.line || ''}`));
+    (ev.candidates || []).slice(0, 4).forEach((cd, i) => {
+      const person = { id: cd.playerId, name: cd.name, junior: cd.junior, preferredName: cd.preferredName };
+      const shown = safeName(person, club.roster);
+      f.push(`Candidate ${i + 1}: ${shown}${cd.team ? ` (${cd.team})` : ''}, ${safeText(cd.line, person, club.roster)}`);
+    });
     f.push('Task: ask followers to vote in the story poll or comment the number of their pick');
   }
-  if (kind === 'guess') f.push(`Clue: ${ev.clue || 'none'}`, 'Task: ask followers to guess which Old Lions player this is; answer tomorrow. Do not reveal the name.');
-  if (kind === 'guess-reveal') f.push(`Answer: ${ev.name}`, 'Task: reveal the answer to yesterday\'s Guess the Lion and thank everyone who guessed');
+  if (kind === 'guess') {
+    const person = { id: ev.playerId, name: ev.name, junior: ev.junior, preferredName: ev.preferredName };
+    f.push(`Clue: ${safeText(ev.clue, person, club.roster) || 'none'}`, 'Task: ask followers to guess which Old Lions player this is; answer tomorrow. Do not reveal the name.');
+  }
+  if (kind === 'guess-reveal') {
+    const person = { id: ev.playerId, name: ev.name, junior: ev.junior, preferredName: ev.preferredName };
+    f.push(`Answer: ${safeName(person, club.roster)}`, 'Task: reveal the answer to yesterday\'s Guess the Lion and thank everyone who guessed');
+  }
   if (kind === 'leaderboard') {
     f.push(`Leaderboard: ${ev.metric || ''} ${ev.subtitle || ''}`.trim());
-    (ev.rows || []).forEach((r, i) => f.push(`${i + 1}. ${r.name}${r.team ? ` (${r.team})` : ''}: ${r.value}`));
+    (ev.rows || []).forEach((r, i) => {
+      const shown = safeName({ id: r.playerId, name: r.name, junior: r.junior, preferredName: r.preferredName }, club.roster);
+      f.push(`${i + 1}. ${shown}${r.team ? ` (${r.team})` : ''}: ${r.value}`);
+    });
   }
   if (kind === 'quiz' || kind === 'quiz-answer') {
     f.push(`Question: ${ev.question}`);

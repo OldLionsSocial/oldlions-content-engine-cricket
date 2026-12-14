@@ -1,4 +1,5 @@
 {
+  "schema": "oldlions-engine-event/v1",
   "event": "guess.player",
   "date": "2026-11-04",
   "playerId": "P103",

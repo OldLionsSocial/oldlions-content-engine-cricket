@@ -13,16 +13,16 @@ import { execFileSync } from 'node:child_process';
 import sharp from 'sharp';
 import { listChildren, upsertFile, readJson, writeJson, download, exportFile, FOLDER, driveConfigured } from './drive.js';
 import { INDEX_NAME } from './photos.js';
+import { tagsIn as tagsInPattern, studioPlayerId } from './ids.js';
+import { loadRoster, lookupName, nameFromFile } from './roster.js';
 import Anthropic from '@anthropic-ai/sdk';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const club = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/club.json'), 'utf8'));
 const lib = club.photoLibrary;
 // (club is also used for the Claude model name)
-const ID_PAT = lib.playerIdPattern || 'P\\d+';
-// Player IDs anywhere in a name or description; underscores, spaces and dashes all count as separators.
-const ID = new RegExp(`(?:^|[^A-Za-z0-9])(${ID_PAT})(?![A-Za-z0-9])`, 'g');
-const tagsIn = (text) => [...new Set([...text.matchAll(ID)].map((m) => m[1]))];
+const ID_PAT = lib.playerIdPattern;
+const tagsIn = (text) => tagsInPattern(text, ID_PAT);
 const POSES = ['headshot', 'halfbody', 'bat', 'bowl', 'keep', 'celebrate', 'field'];
 const IMAGE = /\.(jpe?g|png|webp|avif)$/i;
 
@@ -35,37 +35,7 @@ function poseFrom(text) {
 }
 
 // ---- roster: photographer file names -> ops player IDs --------------------------
-const normName = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
 // "Allister de Blocq 4.jpg", "Brandon Childs (11).jpg" -> "allister de blocq"
-const nameFromFile = (f) => normName(f.replace(/\.[^.]+$/, '').replace(/\(\d+\)|[_-]?\d+\s*$/g, ''));
-
-function parseCsv(text) {
-  const rows = []; let row = [], cell = '', q = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (q) { if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
-    else if (ch === '"') q = true;
-    else if (ch === ',') { row.push(cell); cell = ''; }
-    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
-    else cell += ch;
-  }
-  if (cell || row.length) { row.push(cell); rows.push(row); }
-  return rows;
-}
-
-async function loadRoster() {
-  if (!lib.rosterSheetId) return new Map();
-  const csv = (await exportFile(lib.rosterSheetId, 'text/csv')).toString('utf8');
-  const [head, ...rows] = parseCsv(csv);
-  const col = (re) => head.findIndex((h) => re.test(h));
-  const iName = col(/name in photo/i), iAlt = col(/other spellings/i), iId = col(/ops player id/i);
-  const map = new Map();
-  for (const r of rows) {
-    const id = (r[iId] || '').trim();
-    for (const n of [r[iName], ...String(r[iAlt] || '').split(/[,;]/)]) if (normName(n)) map.set(normName(n), id || null);
-  }
-  return map;
-}
 
 // ---- pose sorting with Claude ---------------------------------------------------
 // Claude describes the photo (pose, sharpness, eyes); it is never asked who the person is.
@@ -123,9 +93,9 @@ async function scan() {
   for (const s of await seasons(lib.studioId)) {
     for (const f of await listChildren(s.id)) {
       if (f.mimeType === FOLDER || !IMAGE.test(f.name)) continue;
-      const m = f.name.match(new RegExp(`^([A-Za-z0-9-]+)_(${POSES.join('|')})\\d*\\.`, 'i'));
-      if (!m || !new RegExp(`^${ID_PAT}$`).test(m[1])) { report.push(`Studio/${s.name}/${f.name}: name not recognised (expected PLAYERID_pose.jpg)`); continue; }
-      found.push({ file: f, type: 'studio', season: s.name, playerIds: [m[1]], pose: m[2].toLowerCase() });
+      const studio = studioPlayerId(f.name, ID_PAT);
+      if (!studio) { report.push(`Studio/${s.name}/${f.name}: name not recognised (expected PLAYERID_pose.jpg)`); continue; }
+      found.push({ file: f, type: 'studio', season: s.name, playerIds: [studio.playerId], pose: studio.pose });
     }
   }
   // Raw studio shoots: files named after the player (e.g. "Allister de Blocq 4.jpg").
@@ -178,7 +148,9 @@ async function main() {
   if (!driveConfigured()) throw new Error('GOOGLE_SERVICE_ACCOUNT_JSON is not set.');
   console.log(`Background removal: ${hasRembg ? 'on' : 'OFF (rembg not installed; no cut-outs will be made)'}`);
   const index = (await readJson(lib.processedId, INDEX_NAME)) || { version: 1, photos: [] };
-  const roster = await loadRoster();
+  const roster = await loadRoster(lib, { configured: driveConfigured, download, exportFile });
+  for (const note of roster.warnings || []) report.push(note);
+  for (const amb of roster.ambiguous || []) report.push(`Roster name "${amb.name}" matches ${amb.ids.length} players; that name will not be used for photo matching.`);
   const skippedBefore = new Map((index.skipped || []).map((x) => [x.sourceId, x]));
   const skipped = [];
   const known = new Map(index.photos.map((p) => [p.sourceId, p]));
@@ -189,9 +161,14 @@ async function main() {
   for (const item of found) {
     const prev = known.get(item.file.id);
     if (item.raw) {
-      const id = roster.get(item.rawName);
+      const hit = lookupName(roster, item.rawName);
+      if (hit.ambiguous) {
+        report.push(`${item.where}/${item.file.name}: "${item.rawName}" matches more than one player; skipped`);
+        continue;
+      }
+      const id = hit.id;
       if (!id) {
-        report.push(`${item.where}/${item.file.name}: "${item.rawName}" has no ops player ID in the roster sheet yet`);
+        report.push(`${item.where}/${item.file.name}: "${item.rawName}" has no ops player ID in the roster yet`);
         continue;
       }
       item.playerIds = [id];
@@ -247,4 +224,5 @@ async function main() {
   for (const r of report) console.log(`  ⚠ ${r}`);
 }
 
-main().catch((e) => { console.error(e.message); process.exit(1); });
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+if (isMain) main().catch((e) => { console.error(e.message); process.exit(1); });

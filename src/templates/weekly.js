@@ -1,5 +1,9 @@
 // Club-wide weekend fixtures and results, one row per team. Long weeks become a carousel.
-import { esc, DISPLAY, BODY, canvas, content, cover, shade, logoMark, rgba, pad, crest } from './shared.js';
+import { esc, DISPLAY, BODY, canvas, content, cover, shade, logoMark, rgba, pad, crest, safeName } from './shared.js';
+
+function playerBit(row, club) {
+  return (row.players || []).map((p) => safeName(p, club.roster)).filter(Boolean).join(', ');
+}
 
 export const ROWS_PER_PAGE = { feed: 7, story: 9 };
 const day = (iso, tz) => new Intl.DateTimeFormat('en-ZA', { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz }).format(new Date(`${iso}T12:00:00`));
@@ -37,7 +41,7 @@ export function weekendFixturesCard(ev, club, size, a, page, pageLabel) {
         ${crest(a.logos?.[f.opponent], f.opponent, tall ? 76 : 66, c)}
         <div style="display:flex;flex-direction:column;justify-content:center;">
         <div style="display:flex;${BODY};font-size:${tall ? 40 : 36}px;font-weight:700;">${esc(f.team)} v ${esc(f.opponent)}</div>
-        <div style="display:flex;${BODY};font-size:${tall ? 30 : 27}px;font-weight:500;color:${c.muted};">${esc(f.venue || '')}${f.competition ? `, ${esc(f.competition)}` : ''}</div>
+        <div style="display:flex;${BODY};font-size:${tall ? 30 : 27}px;font-weight:500;color:${c.muted};">${esc(f.venue || '')}${f.competition ? `, ${esc(f.competition)}` : ''}${playerBit(f, club) ? ` · ${esc(playerBit(f, club))}` : ''}</div>
         </div>
       </div>
       <div style="display:flex;justify-content:center;align-items:center;width:${tall ? 130 : 116}px;${BODY};font-size:${tall ? 30 : 28}px;font-weight:700;${f.homeAway === 'away' ? `color:${c.chalk};background:${rgba(c.chalk, 0.08)};` : `color:${c.ground};background:${c.gold};`}">${f.homeAway === 'away' ? 'Away' : 'Home'}</div>
@@ -57,7 +61,7 @@ export function weekendResultsCard(ev, club, size, a, page, pageLabel) {
         ${crest(a.logos?.[r.opponent], r.opponent, tall ? 70 : 60, c)}
         <div style="display:flex;flex-direction:column;justify-content:center;">
         <div style="display:flex;${BODY};font-size:${tall ? 42 : 38}px;font-weight:700;">${esc(r.team)}</div>
-        <div style="display:flex;${BODY};font-size:${tall ? 30 : 27}px;font-weight:500;color:${c.muted};">v ${esc(r.opponent)}${r.margin ? `, ${r.outcome === 'won' ? 'won' : r.outcome === 'lost' ? 'lost' : ''} by ${esc(r.margin)}` : ''}</div>
+        <div style="display:flex;${BODY};font-size:${tall ? 30 : 27}px;font-weight:500;color:${c.muted};">v ${esc(r.opponent)}${r.margin ? `, ${r.outcome === 'won' ? 'won' : r.outcome === 'lost' ? 'lost' : ''} by ${esc(r.margin)}` : ''}${playerBit(r, club) ? ` · ${esc(playerBit(r, club))}` : ''}</div>
         </div>
       </div>
       <div style="display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding-right:24px;${BODY};font-size:${tall ? 34 : 30}px;font-weight:700;">

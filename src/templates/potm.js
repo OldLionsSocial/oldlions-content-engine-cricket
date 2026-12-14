@@ -1,5 +1,5 @@
 // Player of the match: big cut-out on the left, stacked stats on the right.
-import { esc, DISPLAY, BODY, canvas, layer, content, shade, anchored, topBar, rgba, pad } from './shared.js';
+import { esc, DISPLAY, BODY, canvas, layer, content, shade, anchored, topBar, rgba, pad, safeName } from './shared.js';
 
 export function potmStats(top) {
   const { bat, bowl } = top;
@@ -13,7 +13,8 @@ export function potmStats(top) {
 
 export function potmCard(ev, club, size, a, top) {
   const c = club.colours, W = size.width, H = size.height, tall = H > 1500, p = pad(size);
-  const [first, ...rest] = (top.name || '').split(' ');
+  const shown = safeName(top.player || { name: top.name }, club.roster);
+  const [first, ...rest] = shown.split(' ');
   const last = rest.join(' ') || first;
   const colW = Math.round(W * 0.42);
 

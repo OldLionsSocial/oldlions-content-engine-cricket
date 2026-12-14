@@ -19,10 +19,14 @@ import { interactiveFacts } from './facts.js';
 import sharp from 'sharp';
 import { factSheet, topPerformer, suggestedTime, milestoneFacts, weeklyFacts } from './facts.js';
 import { writeCaptions } from './captions.js';
-import { esc, displayName } from './templates/shared.js';
+import { esc, safeName } from './templates/shared.js';
 import { loadIndex, playerImages, groundImage, logoImage, placeholder, RULES, opponentLogo, sponsorFor } from './photos.js';
 import crypto from 'node:crypto';
-import { driveConfigured, ensurePath } from './drive.js';
+import { driveConfigured, ensurePath, ensureFolder, readJson, writeJson, download, exportFile } from './drive.js';
+import { loadRoster } from './roster.js';
+import { validateEvent } from './validate.js';
+import { writeEngineReceipt } from './receipt.js';
+import { photoAllowed } from './consent.js';
 import { buildTheme } from './theme.js';
 import { buildNewsletter } from './newsletter.js';
 
@@ -46,6 +50,7 @@ const OUTPUTS = {
   'leaderboard': ['leaderboard'],
   'quiz': ['quiz'],
   'quiz.answer': ['quiz-answer'],
+  'milestone.games': ['milestone'],
   ...(club.outputs || {}),
   ...(process.env.OUTPUTS_JSON ? JSON.parse(process.env.OUTPUTS_JSON) : {}),
 };
@@ -75,7 +80,7 @@ async function readEvent() {
 async function jobsFor(ev, index) {
   const kinds = OUTPUTS[ev.event];
   if (!kinds) throw new Error(`Unknown event "${ev.event}". Expected one of: ${Object.keys(OUTPUTS).join(', ')}`);
-  const ctx = { matchId: ev.matchId || ev.title || ev.date, date: ev.date, players: Object.fromEntries((ev.players || []).map((p) => [p.id, p])) };
+  const ctx = { matchId: ev.matchId || ev.title || ev.date, date: ev.date, roster: club.roster, players: Object.fromEntries((ev.players || []).map((p) => [p.id, p])) };
   const ground = await groundImage(index, ctx);
   const oppLogo = await opponentLogo(index, ev.opponent?.name, club);
   const both = (fn) => ({ feed: [fn(SIZES.feed)], story: [fn(SIZES.story)] });
@@ -90,7 +95,7 @@ async function jobsFor(ev, index) {
     if (kind === 'team-list' || kind === 'playing-xi' || kind === 'gameday') {
       const cap = (ev.players || []).find((p) => p.captain) || ev.players?.[0];
       const capImg = await playerImages(index, cap, ctx, { colours: club.colours, heroRules: RULES.captainCutout });
-      if (cap && !capImg.cutout && kind !== 'team-list') warnings.push(`No usable cut-out of ${displayName(cap)} (captain): ${cap.photoConsent ? 'add studio photos' : 'no photo consent'}.`);
+      if (cap && !capImg.cutout && kind !== 'team-list') warnings.push(`No usable cut-out of ${safeName(cap, club.roster)} (captain): ${photoAllowed(cap, club.roster) ? 'add studio photos' : 'no photo consent'}.`);
       if (kind === 'team-list') {
         const heads = {};
         for (const p of ev.players || []) heads[p.id] = (await playerImages(index, p, ctx, { colours: club.colours })).headshot.src;
@@ -103,9 +108,9 @@ async function jobsFor(ev, index) {
     }
 
     if (kind === 'result' || kind === 'potm') {
-      const top = topPerformer(ev);
+      const top = topPerformer(ev, club.roster);
       const img = top ? await playerImages(index, top.player, ctx, { discipline: top.discipline, colours: club.colours }) : {};
-      if (top && !top.player.photoConsent) warnings.push(`${top.name} has no photo consent: no photo used.`);
+      if (top && !photoAllowed(top.player, club.roster)) warnings.push(`${top.name} has no photo consent: no photo used.`);
       if (kind === 'result') {
         const photoLed = img.action || img.cutout;
         const pages = photoLed
@@ -117,13 +122,33 @@ async function jobsFor(ev, index) {
       }
     }
 
-    if (kind === 'milestone') {
+    if (kind === 'milestone' && ev.event === 'milestone.games') {
+      const player = ctx.players[ev.playerId] || {
+        id: ev.playerId, name: ev.name, junior: ev.junior === true, preferredName: ev.preferredName,
+        photoConsent: ev.photoConsent === true, consentRef: ev.consentRef || '',
+      };
+      ctx.players[ev.playerId] ??= player;
+      const name = safeName(player, club.roster);
+      const m = {
+        playerId: ev.playerId, name: ev.name, junior: player.junior === true, preferredName: player.preferredName,
+        word: `${ev.games} games`, games: Number(ev.games), note: ev.note || '',
+      };
+      const img = await playerImages(index, player, ctx, { colours: club.colours });
+      const w = photoAllowed(player, club.roster)
+        ? (img.cutout ? [] : [`No usable cut-out of ${name} for the milestone graphic.`])
+        : [`${name}: no photo used.`];
+      jobs.push({ kind, suffix: slug(`${ev.playerId}-games`), pages: both((s) => milestoneCard(ev, C, s, img, m, name)), facts: milestoneFacts(ev, club, m, name), warnings: w });
+    } else if (kind === 'milestone') {
       for (const m of milestonesFor(ev)) {
-        const player = ctx.players[m.playerId] || { id: m.playerId, name: (m.bat || m.bowl).name };
-        const name = displayName(player);
+        const row = m.bat || m.bowl;
+        const player = ctx.players[m.playerId] || { id: m.playerId, name: row.name, junior: row.junior === true };
+        const name = safeName(player, club.roster);
+        const card = { ...m, junior: player.junior === true, preferredName: player.preferredName };
         const img = await playerImages(index, player, ctx, { discipline: m.bat ? 'bat' : 'bowl', colours: club.colours });
-        const w = img.cutout ? [] : [`No usable cut-out of ${name} for the milestone graphic.`];
-        jobs.push({ kind, suffix: slug(`${m.playerId}-${m.word}`), pages: both((s) => milestoneCard(ev, C, s, img, m, name)), facts: milestoneFacts(ev, club, m, name), warnings: w });
+        const w = photoAllowed(player, club.roster)
+          ? (img.cutout ? [] : [`No usable cut-out of ${name} for the milestone graphic.`])
+          : [`${name}: no photo used.`];
+        jobs.push({ kind, suffix: slug(`${m.playerId}-${m.word}`), pages: both((s) => milestoneCard(ev, C, s, img, card, name)), facts: milestoneFacts(ev, club, card, name), warnings: w });
       }
     }
 
@@ -131,14 +156,14 @@ async function jobsFor(ev, index) {
     if (kind === 'potw') {
       const photos = {};
       for (const cd of ev.candidates || []) {
-        const pl = ctx.players[cd.playerId] || { id: cd.playerId, photoConsent: cd.photoConsent };
+        const pl = ctx.players[cd.playerId] || { id: cd.playerId, name: cd.name, junior: cd.junior === true, preferredName: cd.preferredName, photoConsent: cd.photoConsent === true, consentRef: cd.consentRef || '' };
         ctx.players[cd.playerId] ??= pl;
         photos[cd.playerId] = (await playerImages(index, pl, ctx, { colours: club.colours })).headshot;
       }
       jobs.push({ kind, pages: both((s) => potwCard(ev, C, s, { photos })), facts: interactiveFacts(kind, ev, club) });
     }
     if (kind === 'guess' || kind === 'guess-reveal') {
-      const pl = ctx.players[ev.playerId] || { id: ev.playerId, photoConsent: ev.photoConsent };
+      const pl = ctx.players[ev.playerId] || { id: ev.playerId, name: ev.name, junior: ev.junior === true, preferredName: ev.preferredName, photoConsent: ev.photoConsent === true, consentRef: ev.consentRef || '' };
       ctx.players[ev.playerId] ??= pl;
       const img = await playerImages(index, pl, ctx, { colours: club.colours, heroRules: RULES.captainCutout });
       if (!img.cutout) warnings.push('No usable cut-out for this player: pick someone with studio photos and consent.');
@@ -169,7 +194,12 @@ export async function buildEvent(ev) {
   const brandKey = ev.brand || 'club';
   if (ev.brand && !BRANDS[ev.brand]) throw new Error(`Unknown brand "${ev.brand}". Add it to config/brands.json.`);
   club = { ...BASE_CLUB, ...(BRANDS[brandKey] || {}), brand: brandKey };
-  club = { ...club, schedule: BASE_CLUB.schedule, photoLibrary: BASE_CLUB.photoLibrary };
+  club = { ...club, schedule: BASE_CLUB.schedule, photoLibrary: BASE_CLUB.photoLibrary, contentFolderId: BASE_CLUB.contentFolderId || '' };
+  club.roster = await loadRoster(club.photoLibrary || {}, { configured: driveConfigured, download, exportFile }, console.log);
+  const check = validateEvent(ev, club.roster);
+  for (const w of check.warnings) console.log(`  ⚠ ${w}`);
+  for (const amb of club.roster.ambiguous || []) console.log(`  ⚠ Roster name "${amb.name}" matches ${amb.ids.length} players; that name will not be used for photo matching.`);
+  if (check.errors.length) throw new Error(check.errors.join(' '));
   const index = await loadIndex(club);
   club._logo = await logoImage(index, club);
   if (!club._logo) console.log(`  ⚠ No logo found for brand "${brandKey}" (logoMatch: ${club.logoMatch}).`);
@@ -184,10 +214,34 @@ export async function buildEvent(ev) {
     console.log(`  Drive match folder ready: Match Photos/${club.season}/${name}`);
   }
 
-  if (ev.event === 'newsletter.weekly') return [await writeNewsletter(ev)];
+  if (ev.event === 'newsletter.weekly') {
+    const pack = await writeNewsletter(ev);
+    await sendReceipt(ev, pack);
+    return [pack];
+  }
   const packs = [];
-  for (const job of await jobsFor(ev, index)) packs.push(await writePack(ev, job));
+  for (const job of await jobsFor(ev, index)) {
+    const pack = await writePack(ev, job);
+    await sendReceipt(ev, pack);
+    packs.push(pack);
+  }
   return packs;
+}
+
+const driveApi = { configured: driveConfigured, ensureFolder, readJson, writeJson };
+
+async function sendReceipt(ev, pack) {
+  await writeEngineReceipt(driveApi, {
+    folderId: club.contentFolderId || '',
+    matchKey: ev.matchId || ev.date,
+    receipt: {
+      packId: pack.id,
+      kind: pack.kind,
+      reviewUrl: `${club.publicBaseUrl}/packs/${pack.id}/`,
+      warnings: pack.warnings || [],
+      builtAt: pack.createdAt || new Date().toISOString(),
+    },
+  });
 }
 
 async function writePack(ev, job) {
@@ -262,7 +316,7 @@ async function writeNewsletter(ev) {
 <iframe src="newsletter.html" title="Newsletter preview"></iframe></main></body></html>`);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `- **newsletter**: [review page](${base}/)\n`);
   console.log(`  → ${path.relative(ROOT, dir)}`);
-  return { id, kind: 'newsletter' };
+  return { id, kind: 'newsletter', warnings: [], createdAt: new Date().toISOString() };
 }
 
 function updateIndex(pack) {

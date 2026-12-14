@@ -1,4 +1,4 @@
-import { esc, DISPLAY, BODY, header, footer, frame } from './shared.js';
+import { esc, DISPLAY, BODY, header, footer, frame, safeName } from './shared.js';
 
 const OUTCOME = {
   won: (m) => `Won by ${m}`,
@@ -50,7 +50,7 @@ export function resultCard(ev, club, size, top) {
     <div style="display:flex;justify-content:space-between;align-items:flex-end;">
       <div style="display:flex;flex-direction:column;max-width:52%;padding-bottom:12px;">
         <div style="display:flex;${BODY};font-size:32px;font-weight:600;color:${c.muted};">Player of the match</div>
-        <div style="display:flex;${DISPLAY};font-size:${tall ? 96 : 78}px;line-height:1.02;text-transform:uppercase;">${esc(top.name)}</div>
+        <div style="display:flex;${DISPLAY};font-size:${tall ? 96 : 78}px;line-height:1.02;text-transform:uppercase;">${esc(safeName(top.player || { name: top.name }, club.roster))}</div>
         ${top.graphicLines.map((l) => `<div style="display:flex;${BODY};font-size:${tall ? 54 : 46}px;font-weight:700;color:${c.gold};">${esc(l)}</div>`).join('')}
       </div>
       <img src="${top.photo}" width="${photoW}" height="${photoH}" style="border-radius:20px;object-fit:cover;" />

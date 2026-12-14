@@ -1,4 +1,5 @@
 {
+  "schema": "oldlions-engine-event/v1",
   "event": "quiz",
   "date": "2026-11-03",
   "question": "The ball hits a fielder's helmet lying on the ground behind the wicketkeeper. What happens?",

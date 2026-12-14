@@ -11,13 +11,54 @@ export function matchDate(isoDate, timezone = 'Africa/Johannesburg') {
   return new Intl.DateTimeFormat('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', timeZone: timezone }).format(d);
 }
 
-// Juniors are shown as first name + surname initial (safeguarding).
-export function displayName(p) {
-  if (!p) return '';
-  const name = p.preferredName || p.name || '';
-  if (!p.junior) return name;
-  const parts = name.trim().split(/\s+/);
-  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0];
+function rosterRecord(roster, id) {
+  if (!roster || id == null || id === '') return null;
+  if (typeof roster.get === 'function') return roster.get(id) || null;
+  if (roster.byId && typeof roster.byId.get === 'function') return roster.byId.get(id) || null;
+  return roster[id] || null;
+}
+
+export function isJunior(player, roster) {
+  if (!player || typeof player === 'string') return false;
+  const rec = rosterRecord(roster, player.id || player.playerId);
+  return player.junior === true || rec?.junior === true;
+}
+
+// First name plus surname initial, for example "Sam K.".
+export function juniorForm(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '';
+  if (parts.length === 1) return parts[0];
+  const last = parts[parts.length - 1].replace(/\.$/, '');
+  const initial = last[0] ? last[0].toUpperCase() : '';
+  return initial ? `${parts[0]} ${initial}.` : parts[0];
+}
+
+// The only name that may be drawn or sent to Claude.
+// A player is junior when the event says junior: true or the roster says Junior true.
+// Display name from the roster is used when it is set, then shortened for juniors.
+export function safeName(player, roster) {
+  if (!player) return '';
+  const p = typeof player === 'string' ? { name: player } : player;
+  const rec = rosterRecord(roster, p.id || p.playerId);
+  const junior = p.junior === true || rec?.junior === true;
+  const display = String(rec?.displayName || '').trim();
+  const name = display || p.preferredName || p.name || rec?.photoName || '';
+  return junior ? juniorForm(name) : name;
+}
+
+// Replace a junior's full name inside a free-text fact (a clue, a line, a milestone note).
+export function safeText(text, player, roster) {
+  const shown = safeName(player, roster);
+  const full = typeof player === 'string' ? '' : String(player?.name || '');
+  let out = String(text || '');
+  if (isJunior(player, roster) && full && full !== shown) out = out.split(full).join(shown);
+  return out;
+}
+
+// Kept so older call sites stay safe. New code calls safeName.
+export function displayName(p, roster) {
+  return safeName(p, roster);
 }
 
 // Shrink display type as text gets longer so long club names still fit on one line.
