@@ -1,0 +1,85 @@
+{
+  "id": "2026-12-16-club-quiz-answer-2af5420db6e5",
+  "brand": "club",
+  "metricoolBrand": "Old Lions Cricket Club",
+  "sponsor": null,
+  "kind": "quiz-answer",
+  "matchId": null,
+  "createdAt": "2026-12-15T23:56:20.148Z",
+  "captionSource": "template",
+  "warnings": [
+    "Claude attempt 1 failed: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"request_id\":\"req_011Ci4R5VFZnztRSB1Q8y24X\"}",
+    "Claude attempt 2 failed: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"request_id\":\"req_011Ci4R5W7QijPfGoLyXXaVz\"}"
+  ],
+  "facts": [
+    "Club: Old Lions Cricket Club",
+    "Question: After a wicket, how long does the incoming batter have to be ready to face the next ball under the Laws?",
+    "Option A: 1 minute",
+    "Option B: 2 minutes",
+    "Option C: 3 minutes",
+    "Option D: 5 minutes",
+    "Correct answer: C",
+    "Explanation: Under the Laws, the incoming batter must be ready within 3 minutes or can be given out timed out. Some competitions set a shorter time.",
+    "Reference: Law 40"
+  ],
+  "captions": {
+    "facebook": "Umpire's Call answer: C. Under the Laws, the incoming batter must be ready within 3 minutes or can be given out timed out. Some competitions set a shorter time. #OldLions #OldLionsCricket #Roar",
+    "instagram": "Umpire's Call answer: C. Under the Laws, the incoming batter must be ready within 3 minutes or can be given out timed out. Some competitions set a shorter time. #OldLions #OldLionsCricket #Roar",
+    "tiktok": "Umpire's Call answer: C. Under the Laws, the incoming batter must be ready within 3 minutes or can be given out timed out. Some competitions set a shorter time. #OldLions #OldLionsCricket #Roar",
+    "x": "Umpire's Call answer: C. Under the Laws, the incoming batter must be ready within 3 minutes or can be given out timed out. Some competitions set a shorter time. #OldLions #OldLionsCricket #Roar",
+    "linkedin": "Umpire's Call answer: C. Under the Laws, the incoming batter must be ready within 3 minutes or can be given out timed out. Some competitions set a shorter time. #OldLions #OldLionsCricket #Roar",
+    "gmb": "Umpire's Call answer: C. Under the Laws, the incoming batter must be ready within 3 minutes or can be given out timed out. Some competitions set a shorter time."
+  },
+  "files": {
+    "feed": [
+      "feed.png"
+    ],
+    "story": [
+      "story.png"
+    ]
+  },
+  "posts": [
+    {
+      "network": "facebook",
+      "text": "Umpire's Call answer: C. Under the Laws, the incoming batter must be ready within 3 minutes or can be given out timed out. Some competitions set a shorter time. #OldLions #OldLionsCricket #Roar",
+      "media": [
+        "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-16-club-quiz-answer-2af5420db6e5/feed.png"
+      ],
+      "publicationDate": {
+        "dateTime": "2026-12-16T12:00:00",
+        "timezone": "Africa/Johannesburg"
+      },
+      "facebookData": {
+        "type": "POST"
+      }
+    },
+    {
+      "network": "instagram",
+      "text": "Umpire's Call answer: C. Under the Laws, the incoming batter must be ready within 3 minutes or can be given out timed out. Some competitions set a shorter time. #OldLions #OldLionsCricket #Roar",
+      "media": [
+        "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-16-club-quiz-answer-2af5420db6e5/feed.png"
+      ],
+      "publicationDate": {
+        "dateTime": "2026-12-16T12:00:00",
+        "timezone": "Africa/Johannesburg"
+      },
+      "instagramData": {
+        "type": "POST"
+      }
+    },
+    {
+      "network": "instagram",
+      "text": "",
+      "media": [
+        "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-16-club-quiz-answer-2af5420db6e5/story.png"
+      ],
+      "publicationDate": {
+        "dateTime": "2026-12-16T12:00:00",
+        "timezone": "Africa/Johannesburg"
+      },
+      "instagramData": {
+        "type": "STORY"
+      }
+    }
+  ]
+}
