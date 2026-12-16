@@ -5,11 +5,11 @@
   "sponsor": null,
   "kind": "quiz-answer",
   "matchId": null,
-  "createdAt": "2026-12-15T23:56:20.148Z",
+  "createdAt": "2026-12-16T14:58:29.150Z",
   "captionSource": "template",
   "warnings": [
-    "Claude attempt 1 failed: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"request_id\":\"req_011Ci4R5VFZnztRSB1Q8y24X\"}",
-    "Claude attempt 2 failed: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"request_id\":\"req_011Ci4R5W7QijPfGoLyXXaVz\"}"
+    "Claude attempt 1 failed: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"request_id\":\"req_011Ci5bsZuKEnEm545xUNqgQ\"}",
+    "Claude attempt 2 failed: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"request_id\":\"req_011Ci5bsaq8CaFMcwfAntxg2\"}"
   ],
   "facts": [
     "Club: Old Lions Cricket Club",
@@ -46,7 +46,7 @@
         "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-16-club-quiz-answer-2af5420db6e5/feed.png"
       ],
       "publicationDate": {
-        "dateTime": "2026-12-16T12:00:00",
+        "dateTime": "2026-12-16T17:18:00",
         "timezone": "Africa/Johannesburg"
       },
       "facebookData": {
@@ -60,7 +60,7 @@
         "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-16-club-quiz-answer-2af5420db6e5/feed.png"
       ],
       "publicationDate": {
-        "dateTime": "2026-12-16T12:00:00",
+        "dateTime": "2026-12-16T17:18:00",
         "timezone": "Africa/Johannesburg"
       },
       "instagramData": {
@@ -74,7 +74,7 @@
         "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-16-club-quiz-answer-2af5420db6e5/story.png"
       ],
       "publicationDate": {
-        "dateTime": "2026-12-16T12:00:00",
+        "dateTime": "2026-12-16T17:18:00",
         "timezone": "Africa/Johannesburg"
       },
       "instagramData": {
