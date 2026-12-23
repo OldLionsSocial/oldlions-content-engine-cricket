@@ -1,0 +1,85 @@
+{
+  "id": "2026-12-23-club-quiz-answer-e9b07f086b82",
+  "brand": "club",
+  "metricoolBrand": "Old Lions Cricket Club",
+  "sponsor": null,
+  "kind": "quiz-answer",
+  "matchId": null,
+  "createdAt": "2026-12-23T11:03:15.697Z",
+  "captionSource": "template",
+  "warnings": [
+    "Claude attempt 1 failed: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"request_id\":\"req_011CiJYbcScpJrk19rRyese2\"}",
+    "Claude attempt 2 failed: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"request_id\":\"req_011CiJYbdXrBeSmEhxH9Fvj2\"}"
+  ],
+  "facts": [
+    "Club: Old Lions Cricket Club",
+    "Question: A fielder catches the ball cleanly but their foot is touching the boundary rope. What's the result?",
+    "Option A: Out, caught",
+    "Option B: Four runs",
+    "Option C: Six runs",
+    "Option D: Dead ball",
+    "Correct answer: C",
+    "Explanation: The fielder is grounded beyond the boundary, so it counts as a boundary six, not a catch.",
+    "Reference: Law 19 and Law 33"
+  ],
+  "captions": {
+    "facebook": "Umpire's Call answer: C. The fielder is grounded beyond the boundary, so it counts as a boundary six, not a catch. #OldLions #OldLionsCricket #Roar",
+    "instagram": "Umpire's Call answer: C. The fielder is grounded beyond the boundary, so it counts as a boundary six, not a catch. #OldLions #OldLionsCricket #Roar",
+    "tiktok": "Umpire's Call answer: C. The fielder is grounded beyond the boundary, so it counts as a boundary six, not a catch. #OldLions #OldLionsCricket #Roar",
+    "x": "Umpire's Call answer: C. The fielder is grounded beyond the boundary, so it counts as a boundary six, not a catch. #OldLions #OldLionsCricket #Roar",
+    "linkedin": "Umpire's Call answer: C. The fielder is grounded beyond the boundary, so it counts as a boundary six, not a catch. #OldLions #OldLionsCricket #Roar",
+    "gmb": "Umpire's Call answer: C. The fielder is grounded beyond the boundary, so it counts as a boundary six, not a catch."
+  },
+  "files": {
+    "feed": [
+      "feed.png"
+    ],
+    "story": [
+      "story.png"
+    ]
+  },
+  "posts": [
+    {
+      "network": "facebook",
+      "text": "Umpire's Call answer: C. The fielder is grounded beyond the boundary, so it counts as a boundary six, not a catch. #OldLions #OldLionsCricket #Roar",
+      "media": [
+        "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-23-club-quiz-answer-e9b07f086b82/feed.png"
+      ],
+      "publicationDate": {
+        "dateTime": "2026-12-23T13:23:00",
+        "timezone": "Africa/Johannesburg"
+      },
+      "facebookData": {
+        "type": "POST"
+      }
+    },
+    {
+      "network": "instagram",
+      "text": "Umpire's Call answer: C. The fielder is grounded beyond the boundary, so it counts as a boundary six, not a catch. #OldLions #OldLionsCricket #Roar",
+      "media": [
+        "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-23-club-quiz-answer-e9b07f086b82/feed.png"
+      ],
+      "publicationDate": {
+        "dateTime": "2026-12-23T13:23:00",
+        "timezone": "Africa/Johannesburg"
+      },
+      "instagramData": {
+        "type": "POST"
+      }
+    },
+    {
+      "network": "instagram",
+      "text": "",
+      "media": [
+        "https://oldlionssocial.github.io/oldlions-content-engine-cricket/packs/2026-12-23-club-quiz-answer-e9b07f086b82/story.png"
+      ],
+      "publicationDate": {
+        "dateTime": "2026-12-23T13:23:00",
+        "timezone": "Africa/Johannesburg"
+      },
+      "instagramData": {
+        "type": "STORY"
+      }
+    }
+  ]
+}
